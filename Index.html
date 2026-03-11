@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ATX Wakesurf — 100 Day Reel Tracker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:#020F1A;color:#E2F8FF;font-family:'DM Sans',system-ui,sans-serif;}
+  ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#020F1A}::-webkit-scrollbar-thumb{background:#0891B2;border-radius:3px}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes waveBg{0%,100%{transform:translateX(0)}50%{transform:translateX(-25px)}}
+  .card{animation:fadeIn 0.3s ease both;transition:opacity .3s,border-color .3s,background .3s;}
+  .card:hover{border-color:rgba(8,145,178,0.5)!important;}
+  .btn{cursor:pointer;border:none;transition:all .2s;}
+  .btn:hover{opacity:.85;transform:scale(1.03);}
+  .chevron{transition:transform .2s;display:inline-block;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+const SCRIPTS = [
+{day:1,pillar:“surf_action”,hook:“POV: You’re riding a wave on Lake Austin 🌊”,visual:“GoPro chest-mount following surfer on the wake, spray flying, golden hour light hitting the water. Keep it 8–12 seconds.”,audio:“Upbeat indie surf rock, mid-tempo”,caption:“Lake Austin hits different when you’re on the wake 🏄 No ocean needed when you’ve got this. Book your session at the link in bio! #LakeAustin #WakesurfAustin #ATXWakesurf #BoatLife #Austin”,cta:“Book at atxwakesurf.co 👇”},
+{day:2,pillar:“surf_action”,hook:“Watch this trick 👀”,visual:“Slow-motion of surfer landing a 360 on the wake. Shoot from the side at water level. Water droplets frozen mid-air, sun behind them.”,audio:“Cinematic swell that drops into a hype beat at the trick moment”,caption:“360s on Lake Austin. This is what we do 🔥 Want to learn? We’ll teach you. Come ride with us. @atxwakesurf #WakesurfLife #ATX #LakeAustinATX #WakeSurf”,cta:“Learn to ride → atxwakesurf.co”},
+{day:3,pillar:“surf_action”,hook:“The wake doesn’t lie 💦”,visual:“Drone pulls back from surfer on wake, revealing the full lake and distant Austin skyline. Epic establishing shot.”,audio:“Chill electronic with building energy”,caption:“Your office view could look like this 😮‍💨 Lake Austin is calling. Book a charter and see it for yourself. #LakeAustin #Austin #ATXWakesurf #DroneShot #WakesurfAustin”,cta:“Tap link in bio to book”},
+{day:4,pillar:“surf_action”,hook:“Ropeless. No ocean. Just a wake. 🤙”,visual:“Wide shot of surfer riding ropeless as boat pulls away — surfer completely free on the wave.”,audio:“Mellow hip-hop groove”,caption:“No rope, no problem. This is what it feels like to truly surf the wake 🤙 The Malibu 25 LSV produces the cleanest wave in Austin. #Wakesurf #RopelessSurf #LakeAustin #ATX #MalibuBoats”,cta:“Book your session → atxwakesurf.co”},
+{day:5,pillar:“surf_action”,hook:“First time on a board? Watch what happens 👇”,visual:“Side-angle of first-timer popping up and riding the wake, massive smile on their face. Keep it raw and real.”,audio:“Celebratory indie pop”,caption:“First-timers are ALWAYS welcome 🙌 You don’t need experience — just show up and we handle the rest. Link in bio to book! #LearnToSurf #FirstTimeSurfer #WakesurfAustin #LakeAustin #ATXWakesurf”,cta:“First time? We got you → atxwakesurf.co”},
+{day:6,pillar:“surf_action”,hook:“This is the wake the Malibu throws 🤯”,visual:“Side-on slow-mo of the Malibu 25 LSV wake — show the full size and shape as a surfer rides it.”,audio:“Bass-heavy hype track”,caption:“The wake the Malibu 25 LSV throws is why we chose it 🚤 Best wave on Lake Austin, period. #Malibu25LSV #WakesurfAustin #LakeAustin #MalibuBoats #ATXWakesurf”,cta:“Ride this wake → atxwakesurf.co”},
+{day:7,pillar:“surf_action”,hook:“Sunset surf. Name a better combo. 🌅”,visual:“Golden hour drone shot — surfer silhouetted against orange sky, reflection shimmering on the lake.”,audio:“Lo-fi chill, warm and nostalgic”,caption:“Sunset sessions on Lake Austin 🧡 2+ hours on the water means you catch that magic light. Every time. #SunsetVibes #LakeAustin #WakesurfAustin #ATX #GoldenHour”,cta:“Book the evening slot → atxwakesurf.co”},
+{day:8,pillar:“surf_action”,hook:“How to alley-oop in 30 seconds 🏄”,visual:“Quick tutorial: slow-mo of trick, then freeze-frame with arrows showing foot position and pop timing.”,audio:“Punchy upbeat beat with clear rhythm”,caption:“Tutorial Tuesday 📚 The alley-oop is one of the most satisfying tricks in wakesurfing. Try it on your next session! #WakesurfTutorial #AlleyOop #LearnToSurf #WakesurfLife #ATXWakesurf”,cta:“Book a session → atxwakesurf.co”},
+{day:9,pillar:“surf_action”,hook:“She’d never surfed before. Watch. 👀”,visual:“Sequence: woman falls, gets back up, tries again, then rides the wake — raw, emotional, real.”,audio:“Building emotional indie track”,caption:“Day 1 to riding the wake in under 20 minutes 🥹 This is why we do this. Everyone can surf with the right setup. #FirstTimeSurfer #WakesurfAustin #LakeAustin #ATXWakesurf #BoatLife”,cta:“Your turn → atxwakesurf.co”},
+{day:10,pillar:“surf_action”,hook:“The cleanest carve on Lake Austin 🌊”,visual:“Low angle from back of boat: surfer executes a deep heelside carve, spray shooting up dramatically.”,audio:“Surf rock instrumental”,caption:“That carve 😤 The Malibu 25 LSV makes every ride feel like the ocean. Come find out for yourself. #WakesurfCarve #LakeAustin #ATXWakesurf #MalibuBoats #WakesurfLife”,cta:“Feel this → atxwakesurf.co”},
+{day:11,pillar:“surf_action”,hook:“Drop the rope and feel the freedom 🙌”,visual:“First-person GoPro: rope gets tossed, board accelerates, water rushing past on both sides.”,audio:“Euphoric electronic build”,caption:“That moment you drop the rope for the first time? Unmatched. 🤍 Come experience it on Lake Austin. #DropTheRope #WakesurfAustin #LakeAustin #ATXWakesurf #Wakesurf”,cta:“Book it → atxwakesurf.co”},
+{day:12,pillar:“surf_action”,hook:“Austin’s best kept water secret 🤫”,visual:“Aerial drone gliding over Lake Austin at 6am — glassy water, no boats, perfect conditions.”,audio:“Ambient electronic, peaceful then energetic”,caption:“Lake Austin before the crowds 😤 This is why we launch early. Glassy water, no wake interference, just perfection. #LakeAustin #EarlyMorning #WakesurfAustin #ATXWakesurf #TexasLakeLife”,cta:“Grab a morning slot → atxwakesurf.co”},
+{day:13,pillar:“surf_action”,hook:“Toeside to heelside — watch the switch 🔁”,visual:“Slow-mo from behind the boat showing surfer switching stances smoothly mid-wave.”,audio:“Smooth R&B instrumental”,caption:“The stance switch looks simple. It isn’t 😅 But when it clicks? Chef’s kiss. Book a session and we’ll help you get there. #WakesurfTips #StanceSwitch #LakeAustin #ATXWakesurf #WakesurfLife”,cta:“Progress starts here → atxwakesurf.co”},
+{day:14,pillar:“surf_action”,hook:“Tell me this doesn’t look like the ocean 🌊”,visual:“Extreme close-up slow-mo of wake lip forming perfectly behind the boat — almost like an ocean wave.”,audio:“No music, just water sounds then beat drops”,caption:“Tell me this doesn’t look like the ocean 🌊 Lake Austin, baby. #LakeAustin #WakeSurf #ATXWakesurf #MalibuBoats #TexasWater”,cta:“Surf it yourself → atxwakesurf.co”},
+{day:15,pillar:“surf_action”,hook:“Standing up to ropeless — one session ⏱️”,visual:“Time-lapse style quick cuts: beginner standing, then riding short, then going ropeless — all same day.”,audio:“Motivational hip-hop”,caption:“One session. That’s all it takes to go from never surfing to riding ropeless 🤯 We’ve seen it happen dozens of times. #WakesurfProgress #OneSession #LakeAustin #ATXWakesurf #LearnToSurf”,cta:“Start your journey → atxwakesurf.co”},
+{day:16,pillar:“surf_action”,hook:“The shuvit. Slow motion. Lake Austin. 🎥”,visual:“Perfect 180 shuvit caught in slow-mo from behind the boat, board spinning while feet stay in the air.”,audio:“Trap beat with heavy bass”,caption:“Board spin. Clean landing. Lake Austin doing its thing 🔥 #ShuvIt #WakesurfTricks #LakeAustin #ATXWakesurf #WakesurfLife”,cta:“Ride with us → atxwakesurf.co”},
+{day:17,pillar:“surf_action”,hook:“What a perfect surf session looks like ✨”,visual:“Montage of 5–6 quick cuts: pop-up, ride, trick, spray, smile, fist pump — all under 15 seconds.”,audio:“Upbeat pop with punchy drops”,caption:“Perfect session checklist ✅ Great wake ✅ Lake Austin views ✅ Good vibes ✅ Come get yours. #WakesurfSession #LakeAustin #ATXWakesurf #WakesurfAustin #BoatLife”,cta:“Book yours → atxwakesurf.co”},
+{day:18,pillar:“surf_action”,hook:“Lake Austin at 7am hits different 🌄”,visual:“Slow drone push over glassy Lake Austin at sunrise, then cut to surfer dropping in for first run.”,audio:“Peaceful sunrise ambient then energetic”,caption:“0700 on Lake Austin. Glass water, no crowds, perfect wake 🌅 Morning sessions are elite and we’ve got spots. #MorningSession #LakeAustin #WakesurfAustin #ATXWakesurf #Sunrise”,cta:“Grab a morning spot → atxwakesurf.co”},
+{day:19,pillar:“surf_action”,hook:“Biggest air of the day 🚀”,visual:“Freeze-frame at peak of surfer’s biggest air trick — hang time visible, spray exploding below.”,audio:“Heavy electronic drop”,caption:“HANG TIME 🚀 Lake Austin doesn’t have to be flat — our wake creates real waves to launch off. #BigAir #WakesurfTricks #LakeAustin #ATXWakesurf #WakesurfLife”,cta:“Jump on in → atxwakesurf.co”},
+{day:20,pillar:“surf_action”,hook:“Nobody films this angle 🐟”,visual:“Underwater GoPro shot showing the hull and wake from below — otherworldly and mesmerizing.”,audio:“Underwater ambient sounds then upbeat”,caption:“Nobody films this angle 🎥 The Malibu 25 LSV wake looks insane from underwater. Pure science. #UnderwaterShot #MalibuBoats #LakeAustin #ATXWakesurf #WakesurfAustin”,cta:“See it yourself → atxwakesurf.co”},
+{day:21,pillar:“surf_action”,hook:“From falling to shredding in 45 minutes ⏰”,visual:“Side-by-side or before/after: same person falling at 0:00 and landing tricks at 45 mins.”,audio:“Triumphant pop anthem”,caption:“45 minutes 🕐 That’s how long it took her to go from falling every run to landing tricks. We have great coaching and the best wake. #WakesurfProgress #LakeAustin #ATXWakesurf #LearnToSurf”,cta:“Start your 45 mins → atxwakesurf.co”},
+{day:22,pillar:“surf_action”,hook:“Tailslide. Lake Austin. Let’s go. 🔥”,visual:“Tight angle catching a perfect tailslide — board slides on the lip of the wake.”,audio:“Hard-hitting hip-hop”,caption:“Tailslides on Lake Austin 😤 Not a drill. Come surf with us and see what the Malibu wake can do. #Tailslide #WakesurfTricks #LakeAustin #ATXWakesurf #MalibuBoats”,cta:“Ride it → atxwakesurf.co”},
+{day:23,pillar:“surf_action”,hook:“How to pop up faster ⚡”,visual:“Tutorial: close-up of feet placement and pop-up technique demonstrated step by step in slow-mo.”,audio:“Instructional, punchy beat”,caption:“Pop up faster with this one tip 🤫 Front foot first, weight centered, don’t lean back. Practice makes permanent. #WakesurfTips #PopUp #LearnToSurf #WakesurfAustin #ATXWakesurf”,cta:“Book a lesson → atxwakesurf.co”},
+{day:24,pillar:“surf_action”,hook:“Rare trick unlocked on Lake Austin 🎯”,visual:“Rare trick caught on film — slow-mo with freeze frame at peak of rotation.”,audio:“Dramatic music, pause then explosion”,caption:“Rare trick unlocked on Lake Austin 🎯 The Pendle flip doesn’t happen often. But when it does — we catch it on film. #RareTrick #WakesurfTricks #LakeAustin #ATXWakesurf #WakesurfLife”,cta:“Witness greatness → atxwakesurf.co”},
+{day:25,pillar:“surf_action”,hook:“This is what Austin summer is for 🌞”,visual:“Wide colorful montage: spray, smiles, sun, wake, Austin skyline, cold drinks on boat.”,audio:“Feel-good summer anthem”,caption:“Summer in Austin is best experienced from the water 🌞 Lake Austin is calling. Answer it. #SummerAustin #LakeAustin #ATX #WakesurfAustin #ATXWakesurf”,cta:“Answer the call → atxwakesurf.co”},
+{day:26,pillar:“surf_action”,hook:“Night surf on Lake Austin 🌙”,visual:“Lit-up boat on dark water, surfer riding with lights reflecting on the wake — cinematic and moody.”,audio:“Dark electronic, mysterious then hype”,caption:“Night session 🌙 Lake Austin after dark hits different. Lights, wake, and perfect water. DM us about evening charter availability. #NightSurf #LakeAustin #ATXWakesurf #WakesurfAustin #NightBoating”,cta:“Evening charters → atxwakesurf.co”},
+{day:27,pillar:“surf_action”,hook:“Best seat on the lake has no chairs 😂”,visual:“POV from the surf spot directly behind the boat — surfer’s perspective looking up at boat and open water.”,audio:“Relaxed surf rock”,caption:“Best seat on Lake Austin has no chairs 😂 Just a board, a wake, and miles of open water. Come claim yours. #BestView #LakeAustin #ATXWakesurf #WakesurfAustin #BoatLife”,cta:“Claim your seat → atxwakesurf.co”},
+{day:28,pillar:“surf_action”,hook:“3 weeks of sessions. Watch this. 🤯”,visual:“Quick cuts of impressive progression — someone clearly improving dramatically over short time.”,audio:“Motivational hip-hop”,caption:“3 weeks of sessions. This is what progression looks like 🤯 Consistent reps on a quality wake = fast improvement. Book your sessions now. #WakesurfProgress #LakeAustin #ATXWakesurf #LearnToSurf”,cta:“Book your reps → atxwakesurf.co”},
+{day:29,pillar:“surf_action”,hook:“Woke up and chose violence 😤”,visual:“Surfer launches off wake and does a trick while the sun is rising directly behind them — magical.”,audio:“Epic cinematic score”,caption:“Woke up and chose violence 😤 6am wake session. Lake Austin. The Malibu 25 LSV. There’s nowhere else we’d rather be. #WakeUpChallenge #LakeAustin #ATXWakesurf #MorningSession #WakesurfAustin”,cta:“Rise and ride → atxwakesurf.co”},
+{day:30,pillar:“surf_action”,hook:“200 hours on a wakesurf board looks like this 💪”,visual:“Expert surfer flowing through multiple tricks back to back — seamless, effortless, beautiful.”,audio:“Smooth jazz-infused hip-hop”,caption:“200 hours on a wakesurf board looks like this 🎯 Our sessions help you build those hours fast on Lake Austin’s best wake. #WakesurfExpert #LakeAustin #ATXWakesurf #WakesurfLife #Progression”,cta:“Build your hours → atxwakesurf.co”},
+{day:31,pillar:“surf_action”,hook:“Spray wars are a valid sport 💦”,visual:“Two surfers on opposite sides of the boat spray each other — pure joy, water everywhere.”,audio:“Upbeat pop, playful”,caption:“Spray wars on Lake Austin are a valid sport 💦 Book a group session and start your own. #SprayWar #LakeAustin #ATXWakesurf #GroupSession #WakesurfAustin”,cta:“Book a group → atxwakesurf.co”},
+{day:32,pillar:“surf_action”,hook:“Pure surfing form. On a lake. 🎨”,visual:“Ultra slow-mo of surfer sliding deep into the pocket of the wave — textbook surfing technique.”,audio:“Classical music over slow-mo”,caption:“Pure surfing form on a lake 🎨 The Malibu 25 LSV wake lets you surf like you’re on the ocean. Without the saltwater. #WakesurfForm #LakeAustin #ATXWakesurf #MalibuBoats #WakesurfLife”,cta:“Surf the pocket → atxwakesurf.co”},
+{day:33,pillar:“surf_action”,hook:“Kids can do it too 👦”,visual:“Young kid (with guardian) successfully riding the wake and grinning ear to ear.”,audio:“Fun, lighthearted pop”,caption:“Family sessions are some of our favorites 🥰 Kids take to it fast. Book a family charter and watch them surprise you. #FamilySurfing #KidsSurf #LakeAustin #ATXWakesurf #FamilyBoatDay”,cta:“Book a family session → atxwakesurf.co”},
+{day:34,pillar:“surf_action”,hook:“Not all wakes are created equal 😤”,visual:“Side-by-side comparison of a regular boat wake vs. the Malibu 25 LSV wake — dramatic difference.”,audio:“Game show dramatic reveal music”,caption:“Not all wakes are created equal 😤 This is why we run a Malibu 25 LSV. The difference is night and day. #Malibu25LSV #WakeSurf #LakeAustin #ATXWakesurf #MalibuBoats”,cta:“Ride the best wake → atxwakesurf.co”},
+{day:35,pillar:“surf_action”,hook:“The last run always hits hardest 🌇”,visual:“Emotional slow-mo of the final run as sun sets — surfer rides, boat turns, golden light everywhere.”,audio:“Nostalgic indie folk”,caption:“The last run always hits hardest 🌇 Lake Austin at sunset from the wake is something you have to experience. We’ll see you out there. #LastRun #LakeAustin #ATXWakesurf #SunsetSurf #WakesurfAustin”,cta:“See you on the water → atxwakesurf.co”},
+{day:36,pillar:“vibes”,hook:“This is what Austin summers are for ☀️”,visual:“Wide drone shot of boat cruising Lake Austin, city skyline faint in the background, blue sky overhead.”,audio:“Upbeat summer indie pop”,caption:“Austin summers hit different from the water ☀️ Lake Austin is our backyard and we want it to be yours too. Book a charter and come live your best summer life. #AustinSummer #LakeAustin #ATX #BoatLife #ATXWakesurf”,cta:“Book your summer moment → atxwakesurf.co”},
+{day:37,pillar:“vibes”,hook:“Group trip? We have the boat for it 🎉”,visual:“Wide shot of a full boat of friends laughing, drinks in hand, boat on the water — pure joy.”,audio:“Feel-good summer anthem”,caption:“Best group activity in Austin 🎉 Whether it’s a birthday, bachelorette, or just a Saturday — we’ve got the boat. Tag someone you’d bring! #GroupBoatDay #LakeAustin #ATXWakesurf #BacheloretteAustin #AustinEvents”,cta:“Book a group trip → atxwakesurf.co”},
+{day:38,pillar:“vibes”,hook:“The Austin sunset you’ve been missing 🌅”,visual:“Timelapse of sunset over Lake Austin from the deck of the boat — sky turning orange, purple, pink.”,audio:“Nostalgic lo-fi”,caption:“Austin sunsets from the water 🌅 This is the view at the end of your charter. Worth every minute. #AustinSunset #LakeAustin #ATX #BoatLife #ATXWakesurf”,cta:“Chase this sunset → atxwakesurf.co”},
+{day:39,pillar:“vibes”,hook:“She said yes. On our boat. 💍”,visual:“Sweet moment of a couple on the boat, champagne, engagement ring — romantic and celebratory.”,audio:“Romantic acoustic guitar”,caption:“She said yes 💍 Shoutout to our couple who made Lake Austin the backdrop of their proposal. We love this job. #Proposal #LakeAustinProposal #ATX #BoatLife #ATXWakesurf”,cta:“Make memories → atxwakesurf.co”},
+{day:40,pillar:“vibes”,hook:“Saturday agenda: Lake Austin 🤙”,visual:“Quick montage: alarm goes off at 7am, coffee, drive to dock, boat launch, friends arrive.”,audio:“Weekend hype track”,caption:“Saturday agenda: Lake Austin 🤙 This is the only plan that matters. Tag your Saturday crew! #SaturdayVibes #LakeAustin #ATX #ATXWakesurf #WeekendGoals”,cta:“This Saturday → atxwakesurf.co”},
+{day:41,pillar:“vibes”,hook:“Birthday on a boat? Obviously. 🎂”,visual:“Birthday group on the boat, balloons, cake on the deck, birthday person wakesurfing.”,audio:“Celebratory pop”,caption:“Happy birthday to the lake ✨ We host some of Austin’s most unforgettable birthday parties on the water. DM us to plan yours! #BirthdayBoat #LakeAustin #ATXWakesurf #AustinBirthday #BoatParty”,cta:“Plan your birthday → atxwakesurf.co”},
+{day:42,pillar:“vibes”,hook:“The boat playlist is immaculate 🎵”,visual:“POV of boat stereo controls, then pan to happy group dancing/vibing on the back of the boat.”,audio:“Upbeat summer mix”,caption:“The playlist goes hard 🎵 Good music + Lake Austin + great people = the perfect day. What’s your go-to boat song? Drop it below 👇 #BoatPlaylist #LakeAustin #ATXWakesurf #BoatLife #SummerVibes”,cta:“Be on this boat → atxwakesurf.co”},
+{day:43,pillar:“vibes”,hook:“Jump in. The water is perfect. 🌊”,visual:“Slow-mo of someone jumping off the back of the boat into crystal blue Lake Austin water.”,audio:“Splashy upbeat pop”,caption:“Jump in — the water’s perfect 🌊 Lake Austin temps in summer are chef’s kiss. Cool enough to refresh, warm enough to love. #LakeJump #LakeAustin #ATX #BoatLife #ATXWakesurf”,cta:“Get in the water → atxwakesurf.co”},
+{day:44,pillar:“vibes”,hook:“Bachelorette party done right 👰”,visual:“Bachelorette group on the boat, sashes, decorations, everyone wakesurfing and laughing.”,audio:“Party anthem”,caption:“Bachelorette parties in Austin just got upgraded 💅 The boat, the wake, the lake — this beats any bar. Tag the bride! #BacheloretteParty #AustinBachelorette #LakeAustin #ATXWakesurf #BacheloretteSurf”,cta:“Plan the party → atxwakesurf.co”},
+{day:45,pillar:“vibes”,hook:“Teambuilding but make it actually fun 💼”,visual:“Corporate group on the boat, everyone in matching shirts, cheering each other on while wakesurfing.”,audio:“Motivational feel-good track”,caption:“Corporate teambuilding but make it actually fun 😅 Your team will be talking about this for years. We handle everything. #TeamBuilding #CorporateEvent #LakeAustin #ATXWakesurf #AustinEvents”,cta:“Book your team day → atxwakesurf.co”},
+{day:46,pillar:“vibes”,hook:“Austin summer checklist 📋”,visual:“Fun checklist reel: show each item — boat, wake, lake, friends, sunset — checked off one by one.”,audio:“Quirky upbeat indie”,caption:“Austin summer checklist 📋 ✅ Lake Austin ✅ Good crew ✅ Wakesurf session ✅ Cold drinks ✅ Sunset — How many have you done? #AustinSummer #LakeAustin #ATX #WakesurfAustin #ATXWakesurf”,cta:“Check it all off → atxwakesurf.co”},
+{day:47,pillar:“vibes”,hook:“This is why people move to Austin 🌿”,visual:“Stunning wide aerial of Lake Austin in peak summer — lush green hills, blue water, clear skies.”,audio:“Chill electronic, summer feel”,caption:“June on Lake Austin 🌿 This is why people move to Austin. Come see it from the best angle — on the water. #LakeAustin #AustinTexas #ATX #ATXWakesurf #TexasLakeLife”,cta:“Get on the water → atxwakesurf.co”},
+{day:48,pillar:“vibes”,hook:“No agenda. No schedule. Just Lake Austin. 🌅”,visual:“Group floating on inflatables behind the anchored boat during golden hour — total bliss.”,audio:“Mellow dreamy indie”,caption:“No agenda. No schedule. Just Lake Austin during golden hour 🌅 This is what rest looks like. #GoldenHour #LakeAustin #ATX #BoatLife #ATXWakesurf”,cta:“Rest on the lake → atxwakesurf.co”},
+{day:49,pillar:“vibes”,hook:“First boat day of the season hits DIFFERENT 🚤”,visual:“Crew loading the boat for the first time in spring — energy is electric, everyone hyped.”,audio:“Hype opener track”,caption:“First boat day of the season hits DIFFERENT 🚤 If you know, you know. We’re officially on summer schedule. Book your spot before they fill up! #FirstBoatDay #LakeAustin #ATXWakesurf #SummerSeason #BoatLife”,cta:“Get your spot → atxwakesurf.co”},
+{day:50,pillar:“vibes”,hook:“Man’s best friend approved 🐶”,visual:“Dog on the boat enjoying the ride, life jacket on, looking majestic and happy.”,audio:“Playful, fun pop”,caption:“Man’s best friend approved 🐶 Yes, we’re dog friendly. Yes, your golden retriever deserves a boat day too. #DogsOnBoats #LakeAustin #ATXWakesurf #BoatDog #AustinDogs”,cta:“Bring the pup → atxwakesurf.co”},
+{day:51,pillar:“vibes”,hook:“Smell that? That’s Lake Austin in summer 🌿”,visual:“Cinematic slow-mo of water, green hills, and light breeze — sensory and immersive.”,audio:“ASMR nature sounds then gentle music”,caption:“Smell that? That’s Lake Austin in the summer 🌿 Pine, water, sunscreen, and good vibes. Nothing like it. #LakeAustin #AustinVibes #ATX #BoatLife #ATXWakesurf”,cta:“Come smell it → atxwakesurf.co”},
+{day:52,pillar:“vibes”,hook:“Lake Austin > the beach. We said it. 🌊”,visual:“Quick cuts: no sharks, no seaweed, no long drive — with Lake Austin looking stunning.”,audio:“Playful comparison music”,caption:“Lake Austin vs the beach — we’ll take Austin every time 😤 No sharks. No 8-hour drives. No seaweed. Just perfect water. #LakeAustinVsBeach #LakeAustin #ATX #ATXWakesurf #LakeLife”,cta:“Choose the lake → atxwakesurf.co”},
+{day:53,pillar:“vibes”,hook:“Days that feel like memories while they’re happening 🤍”,visual:“Candid of the whole group on the boat at the end of the day — sunburned, happy, exhausted.”,audio:“Warm nostalgic indie folk”,caption:“Days that feel like memories while they’re happening 🤍 Lake Austin does that to you. Tag your crew! #BoatCrew #LakeAustin #ATX #ATXWakesurf #GoodDays”,cta:“Make your memory → atxwakesurf.co”},
+{day:54,pillar:“vibes”,hook:“When Austin hits 105° there’s only one move 🥵”,visual:“Quick cut from Austin skyline heat shimmer to someone diving off the boat into cool lake water.”,audio:“Temperature drop sound then refreshing music”,caption:“When Austin hits 105° there’s only one move 🥵 → Lake Austin 🌊 Same-day bookings available when it’s hot. #AustinHeat #LakeAustin #ATX #ATXWakesurf #CoolDown”,cta:“Same-day bookings at atxwakesurf.co”},
+{day:55,pillar:“vibes”,hook:“Girls’ trip on Lake Austin? Yes please 💅”,visual:“Group of women on the boat, all laughing, wakesurfing, celebrating — living their best lives.”,audio:“Girl power anthem”,caption:“Girls’ trip on Lake Austin? Yes please 💅 This is what a proper day out looks like. Tag your ride or dies! #GirlsTrip #LakeAustin #ATXWakesurf #AustinGirls #BoatDay”,cta:“Plan the trip → atxwakesurf.co”},
+{day:56,pillar:“vibes”,hook:“Locals know 🤫”,visual:“Secret cove or beautiful stretch of lake — something only boat people get to see.”,audio:“Mysterious, adventurous indie”,caption:“Locals know 🤫 Some parts of Lake Austin you can only reach by boat. Charter with us and we’ll show you the good spots. #LocalSecrets #LakeAustin #ATX #ATXWakesurf #HiddenAustin”,cta:“Explore with us → atxwakesurf.co”},
+{day:57,pillar:“vibes”,hook:“The perfect Austin day, unlocked 🌞”,visual:“Montage: morning coffee downtown, drive to lake, boat day, sunset on the water, tacos after.”,audio:“Quintessential Austin feel-good track”,caption:“The perfect Austin day 🌞 Coffee → Lake Austin → tacos. Add @atxwakesurf to that formula and you’ve unlocked the cheat code. #PerfectDay #Austin #ATX #LakeAustin #ATXWakesurf”,cta:“Unlock it → atxwakesurf.co”},
+{day:58,pillar:“vibes”,hook:“Stress? Never heard of her. 😌”,visual:“Candid of someone visibly relaxing on the boat — eyes closed, sun on face, total peace.”,audio:“Calming, zen-like music”,caption:“Stress? Never heard of her. 😌 There’s something about Lake Austin that just… resets you. Come find out. #StressFree #LakeAustin #ATX #BoatTherapy #ATXWakesurf”,cta:“Reset yourself → atxwakesurf.co”},
+{day:59,pillar:“vibes”,hook:“Austin traffic vs Lake Austin traffic 😅”,visual:“Split screen: stuck in Austin traffic vs. cruising on Lake Austin. No contest.”,audio:“Road rage music vs. paradise music”,caption:“Austin traffic vs. Lake Austin traffic 😅 Easy choice. #AustinTraffic #LakeAustin #ATX #ATXWakesurf #EasyChoice”,cta:“Choose the lake → atxwakesurf.co”},
+{day:60,pillar:“vibes”,hook:“September reminder: Lake Austin is still perfect 🍂”,visual:“Beautiful late-September session — fall light, still warm, still perfect on the water.”,audio:“Late summer nostalgic track”,caption:“September reminder: Lake Austin sessions run well into fall 🍂 The water stays perfect and the crowds thin out. Fall sessions are elite. #FallBoating #LakeAustin #ATXWakesurf #FallSeason #BoatLife”,cta:“Book fall sessions → atxwakesurf.co”},
+{day:61,pillar:“bts”,hook:“4:30am. This is why we do it. 🌙”,visual:“Captain’s POV: dark dock, coffee in hand, prepping the Malibu 25 LSV before sunrise.”,audio:“Quiet ambient, peaceful before the storm”,caption:“4:30am wakeup call 🌙 This is what goes into a perfect morning session on Lake Austin. Our captain is dedicated so you get the best experience. #BehindTheScenes #LakeAustin #ATXWakesurf #EarlyMorning #Dedicated”,cta:“See the result → atxwakesurf.co”},
+{day:62,pillar:“bts”,hook:“The science behind the perfect wake 🔬”,visual:“Time-lapse of ballast filling, trim adjustment, and wake shaping — educational and satisfying.”,audio:“Mechanical electronic with building energy”,caption:“The science behind the perfect wake 🔬 Ballast, trim, speed, and boat position all dialed in before you ever touch the water. #WakeScience #Ballast #LakeAustin #ATXWakesurf #Malibu25LSV”,cta:“Ride the result → atxwakesurf.co”},
+{day:63,pillar:“bts”,hook:“Board selection matters more than you think 🎯”,visual:“Display of all boards available — different shapes, sizes, fins explained simply.”,audio:“Chill instructional vibe”,caption:“Board selection matters more than you think 🎯 We carry boards for every skill level and style. Not sure what you need? We’ll help you choose. #BoardQuiver #WakesurfBoards #LakeAustin #ATXWakesurf #GearTalk”,cta:“Book and we’ll set you up → atxwakesurf.co”},
+{day:64,pillar:“bts”,hook:“Every client gets a spotless boat 🧽”,visual:“Time-lapse of thorough boat cleaning and detailing — showing care and professionalism.”,audio:“Satisfying ASMR cleaning sounds then upbeat”,caption:“Every client gets a spotless boat 🧽 We detail after every single session. Because you deserve a clean ride. #CleanBoat #BehindTheScenes #LakeAustin #ATXWakesurf #Professionalism”,cta:“Book a clean ride → atxwakesurf.co”},
+{day:65,pillar:“bts”,hook:“Meet your captain 👋”,visual:“Friendly introduction of the captain — personality, experience, love of Lake Austin.”,audio:“Warm, welcoming acoustic guitar”,caption:“Meet the captain 👋 Your safety and fun are their top priorities. Years on Lake Austin means they know every inch of it. #MeetTheCaptain #LakeAustin #ATXWakesurf #YourCaptain #BoatLife”,cta:“Ride with us → atxwakesurf.co”},
+{day:66,pillar:“bts”,hook:“You just show up and surf 🌊”,visual:“Step-by-step morning: wake up, coffee, dock arrival, boat check, engine warm-up, pre-launch checklist.”,audio:“Morning energy, motivational”,caption:“The morning routine that makes your charter perfect ☀️ Safety check, ballast test, equipment prep — all done before you arrive. You just show up and surf. #MorningRoutine #BehindTheScenes #LakeAustin #ATXWakesurf”,cta:“Just show up → atxwakesurf.co”},
+{day:67,pillar:“bts”,hook:“We don’t cut corners 🔧”,visual:“Mechanic working on the Malibu 25 LSV — showing care and investment in maintenance.”,audio:“Satisfying mechanical sounds”,caption:“We don’t cut corners 🔧 The Malibu 25 LSV gets serviced on schedule — every time. Because a broken boat isn’t an option when you’ve booked a day on the lake. #BoatMaintenance #Malibu25LSV #LakeAustin #ATXWakesurf #Reliability”,cta:“Rely on us → atxwakesurf.co”},
+{day:68,pillar:“bts”,hook:“Life jacket fit matters 🦺”,visual:“Quick educational clip showing how to properly fit a life jacket, why it matters.”,audio:“Safety-first, friendly and approachable”,caption:“Life jacket fit matters 🦺 A loose jacket won’t protect you. Here’s how to do it right. Safety is our #1 priority on Lake Austin. #SafetyFirst #LifeJacket #LakeAustin #ATXWakesurf #BoatSafety”,cta:“Safety + fun → atxwakesurf.co”},
+{day:69,pillar:“bts”,hook:“There she goes. Every. Single. Time. 🚤”,visual:“Cinematic slow-mo of the boat sliding off the trailer and into Lake Austin.”,audio:“Epic cinematic launch sound, then engine rumble”,caption:“There she goes 🚤 The Malibu 25 LSV launching into Lake Austin. Every. Single. Session. Gets us like this. #BoatLaunch #Malibu25LSV #LakeAustin #ATXWakesurf #BoatLife”,cta:“Book your launch day → atxwakesurf.co”},
+{day:70,pillar:“bts”,hook:“Did you know surf ropes are different? 🪢”,visual:“Quick tutorial on how the surf rope is rigged differently from a traditional tow rope.”,audio:“Informative, punchy beat”,caption:“Did you know surf ropes are different from ski ropes? 🪢 Here’s why — and why it matters for your surf session. #SurfRope #WakesurfTips #LakeAustin #ATXWakesurf #LearnToSurf”,cta:“Learn with us → atxwakesurf.co”},
+{day:71,pillar:“bts”,hook:“End of day. Best day. 🌅”,visual:“Cinematic golden shot of boat returning to dock at sunset, reflection on water.”,audio:“Nostalgic, bittersweet acoustic”,caption:“End of day. Best day. 🌅 Every charter ends like this — boat docked, smiles everywhere, already planning the next one. #EndOfDay #LakeAustin #ATXWakesurf #SunsetDock #BoatLife”,cta:“Plan the next one → atxwakesurf.co”},
+{day:72,pillar:“bts”,hook:“Charter snack reveal 🍉”,visual:“Quick fridge and cooler reveal — what food and drinks come with the charter.”,audio:“Fun, lighthearted jingle”,caption:“Charter snack reveal 🍉 We keep the cooler stocked. You bring the appetite. #CharterPerks #BoatSnacks #LakeAustin #ATXWakesurf #BoatLife”,cta:“See all perks → atxwakesurf.co”},
+{day:73,pillar:“bts”,hook:“We cover everything so you can relax 🎓”,visual:“Short friendly version of what the captain covers before every session.”,audio:“Calm, trustworthy tone music”,caption:“Safety briefing before every charter 🎓 We cover everything so you can relax and focus on having fun. No experience needed — we’ve got you. #SafetyFirst #CharterBriefing #LakeAustin #ATXWakesurf #NewToBoating”,cta:“Feel safe with us → atxwakesurf.co”},
+{day:74,pillar:“bts”,hook:“Tour the Malibu 25 LSV 😍”,visual:“Detailed walkthrough of the boat — seating, speakers, ballast tanks, surf system, storage.”,audio:“Luxury unveil music”,caption:“Tour the Malibu 25 LSV 😍 This is the boat you’ll be on. Sounds amazing and makes the best wake on Lake Austin. #BoatTour #Malibu25LSV #LakeAustin #ATXWakesurf #LuxuryBoat”,cta:“Ride it → atxwakesurf.co”},
+{day:75,pillar:“bts”,hook:“Even in the off-season, the work doesn’t stop ❄️”,visual:“Winterization process — wrapping, storage, protection — showing long-term care.”,audio:“Thoughtful, methodical background music”,caption:“Even in the off-season, the work doesn’t stop ❄️ Winterizing the Malibu 25 LSV properly means it’s perfect for you when the season opens. #OffSeason #BoatCare #Malibu25LSV #ATXWakesurf #Dedicated”,cta:“See you next season → atxwakesurf.co”},
+{day:76,pillar:“bts”,hook:“The playlist takes as long as the boat prep 😂”,visual:“Captain on laptop building a playlist, thinking, testing songs.”,audio:“Music production background track”,caption:“The playlist takes as long as the boat prep 😂 We take your audio experience seriously. Good music = better surfing. #BoatPlaylist #MusicVibes #LakeAustin #ATXWakesurf #BoatLife”,cta:“Ride with good vibes → atxwakesurf.co”},
+{day:77,pillar:“bts”,hook:“Our captain knows exactly how to adjust 🌊”,visual:“Captain navigating choppier conditions — explaining how they adjust for best surf.”,audio:“Determined, focused background music”,caption:“Not every day is glass — and that’s okay 🌊 Our captain knows exactly how to adjust speed, angle, and ballast to get you the best possible wake in any conditions. #RoughWater #BoatSkills #LakeAustin #ATXWakesurf #CaptainLife”,cta:“Trust the captain → atxwakesurf.co”},
+{day:78,pillar:“bts”,hook:“Why the Malibu 25 LSV? 🏆”,visual:“Showcase what makes the Malibu 25 LSV the best choice for Lake Austin conditions.”,audio:“Product comparison, decisive music”,caption:“Why the Malibu 25 LSV? 🏆 Wake size, shape, surf system, reliability. We tested options and this was the clear winner for Lake Austin conditions. #WhyMalibu #Malibu25LSV #WakesurfBoat #LakeAustin #ATXWakesurf”,cta:“Ride the best → atxwakesurf.co”},
+{day:79,pillar:“bts”,hook:“What a season. 🎬”,visual:“Montage of the best moments from the season — bittersweet, nostalgic, grateful.”,audio:“Emotional year-in-review music”,caption:“What a season 🎬 Every wave, every smile, every first-timer who got up — this is why we do it. See you next year, Lake Austin. #SeasonRecap #LakeAustin #ATXWakesurf #Grateful #WakesurfAustin”,cta:“Next season starts now → atxwakesurf.co”},
+{day:80,pillar:“bts”,hook:“Every session. Every time. 🔍”,visual:“Quick checklist: life jackets, rope, board fins, engine, first aid — thorough and professional.”,audio:“Methodical, satisfying checklist sounds”,caption:“Every session. Every time. 🔍 We run through this checklist before any client touches the water. Your safety is not optional. #SafetyCheck #BehindTheScenes #LakeAustin #ATXWakesurf #SafetyFirst”,cta:“Safety + fun = us → atxwakesurf.co”},
+{day:81,pillar:“social_proof”,hook:”‘I had no idea how easy it was’ 😭”,visual:“Customer testimonial: person talking directly to camera, candid and genuine.”,audio:“Natural, authentic, no music under voice”,caption:“First-timer confession: ‘I thought I’d never get up. I was up in 10 minutes.’ 😭 This is what we hear after almost every session. #Testimonial #FirstTimeSurfer #LakeAustin #ATXWakesurf #WakesurfAustin”,cta:“Try it yourself → atxwakesurf.co”},
+{day:82,pillar:“social_proof”,hook:”‘Best birthday I’ve ever had.’ Their words. 🎂”,visual:“Birthday group leaving the dock, huge smiles, someone giving a camera testimonial.”,audio:“Happy celebration music”,caption:”‘Best birthday I’ve ever had’ — we heard that again last weekend 🎂 When you combine Lake Austin, great people, and a Malibu 25 LSV, magic happens. #BestBirthday #LakeAustin #ATXWakesurf #BirthdayBoat #AustinBirthday”,cta:“Book your birthday → atxwakesurf.co”},
+{day:83,pillar:“social_proof”,hook:“He cried when he landed his first wave 🥹”,visual:“Authentic emotional moment — person lands first wave and celebrates, visible joy and disbelief.”,audio:“Uplifting emotional music”,caption:“He cried 🥹 That’s a first-wave reaction and we are HERE for it. Watching people land their first wave never gets old. #FirstWave #WakesurfMoment #LakeAustin #ATXWakesurf #EmotionalSupport”,cta:“Make your moment → atxwakesurf.co”},
+{day:84,pillar:“social_proof”,hook:”‘We drove from Houston. 100% worth it.’ 🚗”,visual:“Customer from out of town sharing the experience enthusiastically to camera.”,audio:“Road trip music then payoff music”,caption:”‘We drove from Houston. 100% worth it.’ 🚗 Lake Austin and a Malibu 25 LSV are worth the drive from anywhere in Texas. #WorthTheTrip #HoustonToAustin #LakeAustin #ATXWakesurf #TexasBoating”,cta:“Plan your road trip → atxwakesurf.co”},
+{day:85,pillar:“social_proof”,hook:“5 stars. Every time. ⭐”,visual:“Quick montage of review snippets on screen over footage of happy customers surfing.”,audio:“Triumphant, validation music”,caption:“5 stars ⭐⭐⭐⭐⭐ — consistently. Here’s why our customers keep coming back (and bringing their friends). #5Stars #CustomerReviews #LakeAustin #ATXWakesurf #BestInAustin”,cta:“Join the 5-star club → atxwakesurf.co”},
+{day:86,pillar:“social_proof”,hook:“Third time this month 🔁”,visual:“Returning customer being welcomed back — captain and crew greeting them like family.”,audio:“Warm familiar music”,caption:“Third time this month 🔁 When customers come back this often, we must be doing something right. Thank you to everyone who keeps returning. #RepeatCustomer #LakeAustin #ATXWakesurf #CustomerLove #WakesurfAustin”,cta:“Join the family → atxwakesurf.co”},
+{day:87,pillar:“social_proof”,hook:”‘Better than every team retreat we’ve done’ 💼”,visual:“Team in matching shirts post-charter, smiling, organizer giving a camera testimonial.”,audio:“Professional upbeat music”,caption:”‘Better than every team retreat we’ve done’ — team of 12, Lake Austin, our charter. Enough said. 💼 #CorporateEvent #TeamBuilding #LakeAustin #ATXWakesurf #AustinEvents”,cta:“Book your team → atxwakesurf.co”},
+{day:88,pillar:“social_proof”,hook:”‘Highlight of the whole bachelorette weekend.’ 💍”,visual:“Bachelorette group member enthusiastically sharing how great the experience was.”,audio:“Party energy tapering to heartfelt”,caption:”‘Highlight of the whole bachelorette weekend.’ 💍 — we get this a lot. If you’re planning an Austin bachelorette, add us to the itinerary. #BacheloretteSurf #AustinBachelorette #LakeAustin #ATXWakesurf”,cta:“Plan your bach party → atxwakesurf.co”},
+{day:89,pillar:“social_proof”,hook:“55 years old. First time surfing. Watch. 👨”,visual:“50-something dad successfully riding the wake — kids going wild cheering him on.”,audio:“Triumphant dad rock”,caption:“55 years old. First time on a wakesurf board. Absolutely shredding 🙌 Age is just a number on Lake Austin. #NeverTooOld #DadSurf #LakeAustin #ATXWakesurf #FamilyBoatDay”,cta:“Any age welcome → atxwakesurf.co”},
+{day:90,pillar:“social_proof”,hook:“They got engaged. On our boat. 💍”,visual:“Sweet recap of a couple’s engagement on the charter — proposal, celebration, emotional.”,audio:“Romantic crescendo music”,caption:“The proposal. On our boat. On Lake Austin. 💍 We love when @atxwakesurf becomes part of life’s biggest moments. Congratulations to you both! #Engagement #LakeAustinProposal #ATX #ATXWakesurf #LoveOnTheLake”,cta:“Make your moment → atxwakesurf.co”},
+{day:91,pillar:“cta”,hook:“Spots this weekend are going fast ⏳”,visual:“Overhead shot of calendar filling up, or captain checking booking system — almost full.”,audio:“Urgency-building music with ticking clock”,caption:“Weekend spots are filling up ⏳ Seriously — if you’ve been thinking about booking, now is the time. Link in bio before they’re gone. #BookNow #LimitedSpots #LakeAustin #ATXWakesurf #WeekendBoating”,cta:“Book now → atxwakesurf.co”},
+{day:92,pillar:“cta”,hook:“Let’s talk about what you actually get 💰”,visual:“Breakdown of hours on the water, what’s included, captain, equipment, experience.”,audio:“Value-reveal music”,caption:“Let’s talk about what you actually get 💰 Hours on the Malibu 25 LSV, full equipment provided, an expert captain, and memories that last forever. Check pricing at the link in bio. #WorthEveryPenny #LakeAustin #ATXWakesurf #WakesurfAustin #BookNow”,cta:“See full pricing → atxwakesurf.co”},
+{day:93,pillar:“cta”,hook:“Same-day bookings available right now 📲”,visual:“Captain on the water holding up phone, boat ready, water glassy — available TODAY.”,audio:“Spontaneous, exciting upbeat music”,caption:“Spontaneous Saturday? Same-day bookings available 📲 Check atxwakesurf.co right now and see what’s open today. The lake is perfect. #SameDayBooking #LakeAustin #ATXWakesurf #LastMinute #SpontaneousFun”,cta:“Book today → atxwakesurf.co”},
+{day:94,pillar:“cta”,hook:“Seriously — what are you waiting for? 🌊”,visual:“Montage of the best moments — tricks, laughs, sunsets — building to a CTA.”,audio:“Building epic music”,caption:“Seriously — what are you waiting for? 🌊 Lake Austin + Malibu 25 LSV + our crew = a day you won’t forget. Stop scrolling and book it. #StopScrolling #BookNow #LakeAustin #ATXWakesurf #JustDoIt”,cta:“Stop waiting → atxwakesurf.co”},
+{day:95,pillar:“cta”,hook:“Multi-session packages save you big 💸”,visual:“Visual breakdown of the multi-session discount — showing the math and the value.”,audio:“Smart savings music”,caption:“Math check 🧮 Multiple sessions = faster progression + bigger savings. Our multi-session package is the move if you’re serious about learning. #MultiSession #WakesurfPackage #LakeAustin #ATXWakesurf #SaveMore”,cta:“See packages → atxwakesurf.co”},
+{day:96,pillar:“cta”,hook:“The gift that nobody returns 🎁”,visual:“Gift card visual reveal — someone opening a gift card on the boat, thrilled.”,audio:“Gift-reveal joyful music”,caption:“The gift that nobody returns 🎁 ATX Wakesurf gift cards are available now. Perfect for birthdays, holidays, or just because. Order at the link in bio! #GiftCard #AustinGifts #LakeAustin #ATXWakesurf #GiftIdeas”,cta:“Gift a session → atxwakesurf.co”},
+{day:97,pillar:“cta”,hook:“Peak season spots are almost gone 📅”,visual:“Calendar view showing bookings filling up — urgency, scarcity.”,audio:“Urgency countdown music”,caption:“Peak season is almost fully booked 📅 If you want Lake Austin this summer, book this week — seriously. #BookNow #LakeAustin #ATXWakesurf #PeakSeason #LimitedAvailability”,cta:“Grab your spot → atxwakesurf.co”},
+{day:98,pillar:“cta”,hook:“Booking takes less than 2 minutes 📲”,visual:“Screen recording walkthrough of booking on atxwakesurf.co — how easy it is, 3 steps max.”,audio:“Simple tutorial music”,caption:“Booking takes less than 2 minutes 📲 Go to atxwakesurf.co, pick your date, confirm. Done. See you on the water. #HowToBook #LakeAustin #ATXWakesurf #EasyBooking #WakesurfAustin”,cta:“Book in 2 min → atxwakesurf.co”},
+{day:99,pillar:“cta”,hook:“Don’t let summer end without one last ride 🍂”,visual:“Beautiful late-summer scene on the lake — bittersweet, gorgeous, final-chance energy.”,audio:“Nostalgic summer-ending music”,caption:“Last slots of the summer 🍂 End-of-season sessions on Lake Austin are some of the best — smaller crowds, perfect temps, golden light. Don’t miss it. #LastSummerSession #LakeAustin #ATXWakesurf #EndOfSummer #FallBoating”,cta:“Book before summer ends → atxwakesurf.co”},
+{day:100,pillar:“cta”,hook:“Day 100. Still here. Still the best. 🎉”,visual:“Celebration of 100 days — throwback clips, milestones, grateful energy.”,audio:“Celebratory triumphant music”,caption:“Day 100 of content 🎉 Still here. Still on Lake Austin. Still the best wakesurf experience in Austin. Thank you to everyone who has booked, shared, and supported @atxwakesurf. Now go book your session 😄 #Day100 #LakeAustin #ATXWakesurf #Grateful #100Days”,cta:“Celebrate with us → atxwakesurf.co”},
+];
+
+const PILLARS = {
+surf_action:  {label:“🌊 Surf Action”,      color:”#0891B2”},
+vibes:        {label:“😄 Vibes & Lifestyle”, color:”#0E7490”},
+bts:          {label:“🎬 Behind the Scenes”, color:”#155E75”},
+social_proof: {label:“⭐ Social Proof”,       color:”#1D6A8A”},
+cta:          {label:“📣 Booking CTA”,        color:”#B45309”},
+};
+
+const STORAGE_KEY = “atxwakesurf_v2_completed”;
+
+function App() {
+const [completed, setCompleted] = useState(() => {
+try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || “{}”); } catch { return {}; }
+});
+const [filter, setFilter] = useState(“all”);
+const [showDone, setShowDone] = useState(true);
+const [copied, setCopied] = useState(null);
+const [expanded, setExpanded] = useState(null);
+
+useEffect(() => {
+try { localStorage.setItem(STORAGE_KEY, JSON.stringify(completed)); } catch {}
+}, [completed]);
+
+const toggleDone = (day) => {
+setCompleted(prev => {
+const next = {…prev};
+if (next[day]) delete next[day]; else next[day] = true;
+return next;
+});
+};
+
+const copyScript = (s) => {
+const text = `DAY ${s.day} — ${PILLARS[s.pillar].label}\n\nHOOK:\n${s.hook}\n\nVISUAL DIRECTION:\n${s.visual}\n\nAUDIO / MUSIC VIBE:\n${s.audio}\n\nCAPTION:\n${s.caption}\n\nCTA OVERLAY:\n${s.cta}`;
+navigator.clipboard.writeText(text).catch(() => {});
+setCopied(s.day);
+setTimeout(() => setCopied(null), 2000);
+};
+
+const doneCount = Object.keys(completed).length;
+const pct = Math.round((doneCount / 100) * 100);
+
+const filtered = SCRIPTS.filter(s => {
+if (filter !== “all” && s.pillar !== filter) return false;
+if (!showDone && completed[s.day]) return false;
+return true;
+});
+
+return (
+<div style={{minHeight:“100vh”,background:”#020F1A”,fontFamily:”‘DM Sans’,system-ui,sans-serif”,color:”#E2F8FF”}}>
+{/* Animated wave bg */}
+<div style={{position:“fixed”,inset:0,zIndex:0,overflow:“hidden”,pointerEvents:“none”}}>
+<svg style={{position:“absolute”,bottom:0,width:“200%”,opacity:0.06,animation:“waveBg 10s ease-in-out infinite”}} viewBox=“0 0 1440 180” preserveAspectRatio=“none”>
+<path fill="#0891B2" d="M0,90 C360,150 720,30 1080,90 C1260,120 1350,60 1440,90 L1440,180 L0,180 Z"/>
+</svg>
+</div>
+
+```
+  <div style={{position:"relative",zIndex:1,maxWidth:900,margin:"0 auto",padding:"32px 16px 80px"}}>
+
+    {/* Header */}
+    <div style={{textAlign:"center",marginBottom:28}}>
+      <div style={{fontSize:11,letterSpacing:"0.2em",color:"#38BDF8",textTransform:"uppercase",fontWeight:700,marginBottom:8}}>@atxwakesurf · atxwakesurf.co</div>
+      <h1 style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:"clamp(40px,8vw,76px)",color:"#fff",letterSpacing:"0.04em",lineHeight:1,textShadow:"0 0 50px rgba(8,145,178,0.4)",marginBottom:6}}>100-DAY REEL TRACKER</h1>
+      <p style={{color:"#7DD3E8",fontSize:14,fontWeight:300}}>Track, toggle, and copy your daily Instagram scripts</p>
+    </div>
+
+    {/* Progress */}
+    <div style={{background:"rgba(255,255,255,0.04)",border:"1px solid rgba(8,145,178,0.2)",borderRadius:16,padding:"18px 22px",marginBottom:20}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
+        <span style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:20,color:"#38BDF8",letterSpacing:"0.05em"}}>{doneCount} / 100 POSTED</span>
+        <span style={{fontSize:26,fontWeight:700,color:pct===100?"#86EFAC":"#38BDF8"}}>{pct}%</span>
+      </div>
+      <div style={{background:"rgba(8,145,178,0.15)",borderRadius:50,height:10,overflow:"hidden"}}>
+        <div style={{height:"100%",borderRadius:50,transition:"width 0.5s ease",width:`${pct}%`,background:pct===100?"linear-gradient(90deg,#22C55E,#86EFAC)":"linear-gradient(90deg,#0891B2,#38BDF8)",boxShadow:pct>0?"0 0 12px rgba(56,189,248,0.5)":"none"}}/>
+      </div>
+      {pct===100 && <p style={{textAlign:"center",marginTop:8,color:"#86EFAC",fontWeight:600,fontSize:14}}>🎉 100 days complete! You crushed it.</p>}
+    </div>
+
+    {/* Controls */}
+    <div style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:16,alignItems:"center"}}>
+      <button className="btn" onClick={() => setShowDone(v=>!v)} style={{
+        padding:"7px 14px",borderRadius:20,fontSize:11,fontWeight:700,letterSpacing:"0.05em",
+        background:showDone?"rgba(8,145,178,0.2)":"rgba(134,239,172,0.15)",
+        border:`1px solid ${showDone?"rgba(8,145,178,0.4)":"rgba(134,239,172,0.4)"}`,
+        color:showDone?"#7DD3E8":"#86EFAC"
+      }}>{showDone?"👁 HIDE COMPLETED":"👁 SHOW COMPLETED"}</button>
+
+      {[{id:"all",label:"All (100)"},...Object.entries(PILLARS).map(([id,p])=>({id,label:`${p.label.split(" ")[0]} (${SCRIPTS.filter(s=>s.pillar===id).length})`}))].map(tab=>(
+        <button key={tab.id} className="btn" onClick={()=>setFilter(tab.id)} style={{
+          padding:"7px 12px",borderRadius:20,fontSize:11,fontWeight:700,
+          background:filter===tab.id?"rgba(8,145,178,0.3)":"rgba(255,255,255,0.04)",
+          border:`1px solid ${filter===tab.id?"rgba(8,145,178,0.6)":"rgba(255,255,255,0.1)"}`,
+          color:filter===tab.id?"#38BDF8":"#7DD3E8"
+        }}>{tab.label}</button>
+      ))}
+    </div>
+
+    <p style={{color:"#4B8FA6",fontSize:12,marginBottom:14}}>
+      Showing {filtered.length} script{filtered.length!==1?"s":""}
+      {!showDone&&doneCount>0&&` · ${doneCount} completed hidden`}
+    </p>
+
+    {/* Cards */}
+    {filtered.map((s,idx)=>{
+      const done = !!completed[s.day];
+      const pillar = PILLARS[s.pillar];
+      const isExp = expanded===s.day;
+
+      return (
+        <div key={s.day} className="card" style={{
+          border:`1px solid ${done?"rgba(134,239,172,0.25)":"rgba(8,145,178,0.2)"}`,
+          borderRadius:14,marginBottom:10,
+          background:done?"rgba(134,239,172,0.03)":"rgba(255,255,255,0.03)",
+          opacity:done?0.6:1,
+          animationDelay:`${(idx%8)*0.035}s`
+        }}>
+          {/* Header row */}
+          <div style={{display:"flex",alignItems:"center",gap:10,padding:"12px 16px",cursor:"pointer"}} onClick={()=>setExpanded(isExp?null:s.day)}>
+
+            {/* Day badge */}
+            <div style={{flexShrink:0,width:42,height:42,borderRadius:10,
+              background:done?"rgba(134,239,172,0.12)":`${pillar.color}20`,
+              border:`1px solid ${done?"rgba(134,239,172,0.3)":pillar.color+"44"}`,
+              display:"flex",alignItems:"center",justifyContent:"center",flexDirection:"column"}}>
+              <span style={{fontSize:8,color:done?"#86EFAC":pillar.color,fontWeight:700,letterSpacing:"0.1em",textTransform:"uppercase"}}>DAY</span>
+              <span style={{fontSize:15,fontWeight:700,lineHeight:1,color:done?"#86EFAC":"#fff"}}>{s.day}</span>
+            </div>
+
+            {/* Info */}
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:3,flexWrap:"wrap"}}>
+                <span style={{fontSize:9,fontWeight:700,letterSpacing:"0.08em",textTransform:"uppercase",
+                  color:done?"#86EFAC":pillar.color,background:done?"rgba(134,239,172,0.1)":`${pillar.color}18`,
+                  padding:"2px 7px",borderRadius:10}}>{pillar.label}</span>
+                {done&&<span style={{fontSize:9,color:"#86EFAC",fontWeight:700}}>✓ POSTED</span>}
+              </div>
+              <p style={{fontSize:13,fontWeight:500,color:done?"#7DD3E8":"#E2F8FF",
+                textDecoration:done?"line-through":"none",textDecorationColor:"rgba(134,239,172,0.4)",
+                whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{s.hook}</p>
+            </div>
+
+            {/* Buttons */}
+            <div style={{display:"flex",gap:6,flexShrink:0}} onClick={e=>e.stopPropagation()}>
+              <button className="btn" onClick={()=>copyScript(s)} style={{
+                padding:"5px 11px",borderRadius:7,fontSize:10,fontWeight:700,
+                background:copied===s.day?"rgba(134,239,172,0.15)":"rgba(8,145,178,0.15)",
+                border:`1px solid ${copied===s.day?"rgba(134,239,172,0.4)":"rgba(8,145,178,0.3)"}`,
+                color:copied===s.day?"#86EFAC":"#7DD3E8"
+              }}>{copied===s.day?"✓":"Copy"}</button>
+
+              <button className="btn" onClick={()=>toggleDone(s.day)} style={{
+                padding:"5px 12px",borderRadius:7,fontSize:10,fontWeight:700,
+                background:done?"rgba(134,239,172,0.2)":"rgba(8,145,178,0.2)",
+                border:`1px solid ${done?"rgba(134,239,172,0.5)":"rgba(8,145,178,0.4)"}`,
+                color:done?"#86EFAC":"#7DD3E8"
+              }}>{done?"✓ Done":"Mark Done"}</button>
+            </div>
+
+            <span className="chevron" style={{color:"#4B8FA6",fontSize:14,flexShrink:0,transform:isExp?"rotate(180deg)":"rotate(0deg)"}}>▾</span>
+          </div>
+
+          {/* Expanded */}
+          {isExp&&(
+            <div style={{padding:"0 16px 16px",borderTop:"1px solid rgba(8,145,178,0.12)"}}>
+              {[
+                {label:"VISUAL DIRECTION",value:s.visual},
+                {label:"AUDIO / MUSIC VIBE",value:s.audio},
+                {label:"CAPTION",value:s.caption},
+                {label:"CTA OVERLAY",value:s.cta},
+              ].map(({label,value})=>(
+                <div key={label} style={{marginTop:12}}>
+                  <div style={{fontSize:9,fontWeight:700,letterSpacing:"0.12em",color:"#38BDF8",textTransform:"uppercase",marginBottom:3}}>{label}</div>
+                  <div style={{fontSize:13,color:"#B0D8E8",lineHeight:1.65}}>{value}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    })}
+
+    {filtered.length===0&&(
+      <div style={{textAlign:"center",padding:"60px 20px",color:"#4B8FA6"}}>
+        <div style={{fontSize:40,marginBottom:12}}>🏄</div>
+        <p style={{fontSize:15}}>No scripts match your current filters.</p>
+        <button className="btn" onClick={()=>{setFilter("all");setShowDone(true);}} style={{
+          marginTop:14,padding:"9px 22px",borderRadius:20,background:"rgba(8,145,178,0.2)",
+          border:"1px solid rgba(8,145,178,0.4)",color:"#38BDF8",fontSize:12,fontWeight:600
+        }}>Reset filters</button>
+      </div>
+    )}
+  </div>
+</div>
+```
+
+);
+}
+
+ReactDOM.createRoot(document.getElementById(‘root’)).render(<App/>);
+</script>
+
+</body>
+</html>
